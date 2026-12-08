@@ -13,6 +13,8 @@ module capture_tb;
     reg [3:0] cal_gen;
     reg [15:0] payload;
     reg [0:0] take;
+    reg [0:0] quiet;
+    reg [7:0] quiet_ticks;
     reg [0:0] row_reset;
     reg [0:0] row_slot_notice;
     reg [7:0] row_notice_id;
@@ -26,6 +28,8 @@ module capture_tb;
     reg [3:0] row_cal_gen;
     reg [15:0] row_payload;
     reg [0:0] row_take;
+    reg [0:0] row_quiet;
+    reg [7:0] row_quiet_ticks;
 
     reg clk = 0;
     always #5 clk = ~clk;
@@ -72,6 +76,8 @@ module capture_tb;
         cal_gen = 0;
         payload = 0;
         take = 0;
+        quiet = 0;
+        quiet_ticks = 0;
         rows = 0;
         previous_ns = 0;
         if (!$value$plusargs("input=%s", input_path) || !$value$plusargs("wave=%s", wave_path))
@@ -82,7 +88,7 @@ module capture_tb;
         $dumpfile(wave_path);
         $dumpvars(0, capture_tb);
         while (!$feof(trace)) begin
-            read_fields = $fscanf(trace, "%d %h %h %h %h %h %h %h %h %h %h %h %h %h", timestamp_ns,
+            read_fields = $fscanf(trace, "%d %h %h %h %h %h %h %h %h %h %h %h %h %h %h %h", timestamp_ns,
                        row_reset,
                        row_slot_notice,
                        row_notice_id,
@@ -95,8 +101,10 @@ module capture_tb;
                        row_request_id,
                        row_cal_gen,
                        row_payload,
-                       row_take);
-            if (read_fields == 14) begin
+                       row_take,
+                       row_quiet,
+                       row_quiet_ticks);
+            if (read_fields == 16) begin
                 if (timestamp_ns < previous_ns)
                     $finish_and_return(4);
                 #(timestamp_ns - previous_ns);
@@ -114,6 +122,8 @@ module capture_tb;
             cal_gen = row_cal_gen;
             payload = row_payload;
             take = row_take;
+            quiet = row_quiet;
+            quiet_ticks = row_quiet_ticks;
                 rows = rows + 1;
             end else if (!$feof(trace))
                 $finish_and_return(5);

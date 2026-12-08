@@ -2,7 +2,7 @@
 
 台架分开保存 A 的时槽通知、数据就绪边沿、两条 MISO 的合成输入和工作站事务。 采集记录为本地合成数据。回放时钟周期为 `clk` 10 ns。
 
-`slot_notice` 标记 `notice_id` 已被时槽源预报。`drdy` 标记 A 的 `sample_id` 到达。`request_kind` 的 0、1、2 分别表示 B 校准、B 取样和查问实际代。`take` 是工作站接收许可。MISO 信号列用于验证采集线电平，设备回读行为可随片选和时钟独立驱动。
+`slot_notice` 标记 `notice_id` 已被时槽源预报。`drdy` 标记 A 的 `sample_id` 到达。`request_kind` 的 0、1、2 分别表示 B 校准、B 取样和查问实际代。`take` 是工作站接收许可。MISO 信号列用于验证采集线电平，设备回读行为可随片选和时钟独立驱动。 `quiet` 宣告自采样拍起连续 `quiet_ticks` 拍无 A 就绪事件。
 
 ## 记录格式
 
@@ -26,6 +26,8 @@
 | `cal_gen` | 4 |
 | `payload` | 16 |
 | `take` | 1 |
+| `quiet` | 1 |
+| `quiet_ticks` | 8 |
 
 ## 离线运行
 
